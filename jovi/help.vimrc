@@ -14,3 +14,5 @@ command! Jovi echo
 \"   f<BS>                   - Erase\n"
 \"   f<C-L>                  - Clear\n"
 \"   :Hi + pattern           - Manualy set a pattern\n"
+\"\n"
+\"Use [# and ]# to navigate back and forth between branches of the current #if conditional block\n"
