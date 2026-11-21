@@ -27,3 +27,4 @@ let NERDTreeIgnore = [
         \ '\~$'
     \ ]
 
+let NERDTreeShowHidden=1

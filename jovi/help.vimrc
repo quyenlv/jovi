@@ -8,6 +8,7 @@ command! Jovi echo
 \"   <leader>hu                     - Undo an individual hunk\n"
 \"\n"
 \"<leader>tm                        - Toggle the table mode\n"
+\"<leader>hc (visual)               - Add selected lines to Sphinx :emphasize-lines:\n"
 \"\n"
 \"Highlighter:\n"
 \"   f<CR>                   - Set\n"

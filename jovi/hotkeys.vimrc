@@ -41,3 +41,16 @@ let HiErase = 'f<BS>'
 let HiClear = 'f<C-L>'
 let HiFind  = 'f<Tab>'
 let HiSetSL = 't<CR>'
+
+" Resolve conflict
+"   _________________
+"  |LOCAL|BASE|REMOTE|
+"  |-----------------|
+"  |_____MERGED______|
+"
+nnoremap <leader>1 :diffget LO<CR>
+nnoremap <leader>2 :diffget BA<CR>
+nnoremap <leader>3 :diffget RE<CR>
+
+autocmd TextYankPost * if v:event.operator is 'y' && v:event.regname is '' | execute 'OSCYankRegister "' | endif
+

@@ -66,3 +66,34 @@ hi shSetList        ctermfg=16
 hi LineHighlight ctermfg=15  ctermbg=126
 
 hi DiffAdd term=bold ctermbg=195 guibg=#ABF5D1
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" Cursor color: grey
+" Terminal Vim cannot color the cursor via highlight groups, so
+" send OSC 12 to set it on start and OSC 112 to reset it on exit.
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+hi Cursor           guifg=white guibg=grey
+hi lCursor          guifg=white guibg=grey
+
+" Sent from autocmds rather than appended to t_ti/t_te: inside tmux,
+" Vim 9.x rewrites t_ti after the vimrc (focus events), dropping it.
+function! s:SendCursorColor(seq)
+    if exists('*echoraw')
+        call echoraw(a:seq)
+    else
+        silent execute "!printf '" . a:seq . "'"
+        redraw!
+    endif
+endfunction
+
+if !has("gui_running") && &term =~ 'xterm\|rxvt\|screen\|tmux\|alacritty\|kitty'
+    augroup JoviCursorColor
+        autocmd!
+        autocmd VimEnter * call s:SendCursorColor("\<Esc>]12;grey\x7")
+        autocmd VimLeave * call s:SendCursorColor("\<Esc>]112\x7")
+        if exists('##VimResume')
+            autocmd VimResume  * call s:SendCursorColor("\<Esc>]12;grey\x7")
+            autocmd VimSuspend * call s:SendCursorColor("\<Esc>]112\x7")
+        endif
+    augroup END
+endif

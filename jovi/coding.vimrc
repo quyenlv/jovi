@@ -24,7 +24,7 @@ endfunction
 " Git diff the currnet file with branch
 function GitDiffBranch()
     :silent write
-    :silent execute '!git diff --color=always origin/$(git parent) -- ' . expand('%:p') . ' | less --RAW-CONTROL-CHARS'
+    :silent execute '!git diff --color=always origin/$(git parent)... -- ' . expand('%:p') . ' | less --RAW-CONTROL-CHARS'
     :redraw!
 endfunction
 
@@ -45,7 +45,7 @@ function GitDiffEdit()
 endfunction
 
 " Git blame the currnet file
-function GitBlame()
+function GitBlameFile()
     :silent write
     :silent execute '!git blame --color-lines --color-by-age -- ' . expand('%:p') . ' | less --RAW-CONTROL-CHARS'
     :redraw!
@@ -85,8 +85,9 @@ nnoremap <leader>gd :call GitDiff()<cr>
 nnoremap <leader>gda :call GitDiffAll()<cr>
 nnoremap <leader>gD :call GitDiffBranch()<cr>
 nnoremap <leader>gr :call GitRevert()<cr>
-nnoremap <leader>gb :call GitBlame()<cr>
+nnoremap <leader>gB :call GitBlameFile()<cr>
 nnoremap <leader>gl :call GitLog()<cr>
+nmap <silent><leader>gb :GitBlame<CR>
 
 iabbrev jprintf printf ("%s:%d \| \n", __func__, __LINE__);<ESC>F\|l
 
@@ -173,3 +174,99 @@ endfunction
 
 nnoremap <leader>f :call WrapCurrentFunctionWithIfdef()<CR>
 
+
+" Sphinx code-block: add the visually selected lines to :emphasize-lines:
+function! s:ParseLineSpec(spec)
+    let l:nums = {}
+    for l:item in split(substitute(a:spec, '\s', '', 'g'), ',')
+        if l:item =~# '^\d\+-\d\+$'
+            let [l:a, l:b] = map(split(l:item, '-'), 'str2nr(v:val)')
+            for l:n in range(l:a, l:b)
+                let l:nums[l:n] = 1
+            endfor
+        elseif l:item =~# '^\d\+$'
+            let l:nums[str2nr(l:item)] = 1
+        endif
+    endfor
+    return sort(map(keys(l:nums), 'str2nr(v:val)'), 'n')
+endfunction
+
+function! s:FormatLineSpec(nums)
+    let l:parts = []
+    let l:i = 0
+    while l:i < len(a:nums)
+        let l:j = l:i
+        while l:j + 1 < len(a:nums) && a:nums[l:j + 1] == a:nums[l:j] + 1
+            let l:j += 1
+        endwhile
+        call add(l:parts, l:i == l:j ? a:nums[l:i] : a:nums[l:i] . '-' . a:nums[l:j])
+        let l:i = l:j + 1
+    endwhile
+    return join(l:parts, ',')
+endfunction
+
+function! SphinxEmphasizeLines() range
+    let l:start_line = a:firstline
+    let l:end_line   = a:lastline
+
+    " Find the enclosing code-block directive
+    let l:directive = 0
+    for l:lnum in range(l:start_line, 1, -1)
+        if getline(l:lnum) =~# '^\s*\.\.\s\+\(code-block\|code\|sourcecode\)::'
+            let l:directive = l:lnum
+            break
+        endif
+    endfor
+    if l:directive == 0
+        echo "No code-block directive found above the selection"
+        return
+    endif
+
+    " Walk the option lines (:name: value) that follow the directive
+    let l:emph_line = 0
+    let l:opt_indent = ''
+    let l:lnum = l:directive + 1
+    while l:lnum <= line('$') && getline(l:lnum) =~# '^\s\+:[^:]\+:'
+        if empty(l:opt_indent)
+            let l:opt_indent = matchstr(getline(l:lnum), '^\s\+')
+        endif
+        if getline(l:lnum) =~# '^\s\+:emphasize-lines:'
+            let l:emph_line = l:lnum
+        endif
+        let l:lnum += 1
+    endwhile
+
+    " Content starts at the first non-blank line after the options
+    while l:lnum <= line('$') && getline(l:lnum) =~# '^\s*$'
+        let l:lnum += 1
+    endwhile
+    let l:content_start = l:lnum
+    if l:end_line < l:content_start
+        echo "Selection is not inside the code-block content"
+        return
+    endif
+    if empty(l:opt_indent)
+        let l:opt_indent = matchstr(getline(l:content_start), '^\s\+')
+        if empty(l:opt_indent)
+            let l:opt_indent = matchstr(getline(l:directive), '^\s*') . '    '
+        endif
+    endif
+
+    " Line numbers relative to the code-block content (1-based)
+    let l:first = max([l:start_line, l:content_start]) - l:content_start + 1
+    let l:last  = l:end_line - l:content_start + 1
+
+    let l:old_spec = l:emph_line
+                \ ? matchstr(getline(l:emph_line), ':emphasize-lines:\s*\zs.*') : ''
+    let l:nums = s:ParseLineSpec(l:old_spec . ',' . l:first . '-' . l:last)
+    let l:spec = s:FormatLineSpec(l:nums)
+
+    if l:emph_line
+        call setline(l:emph_line, l:opt_indent . ':emphasize-lines: ' . l:spec)
+    else
+        call append(l:directive, l:opt_indent . ':emphasize-lines: ' . l:spec)
+    endif
+    echo ":emphasize-lines: " . l:spec
+endfunction
+
+xnoremap <leader>hc :call SphinxEmphasizeLines()<CR>
