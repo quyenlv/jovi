@@ -21,6 +21,8 @@ function make_cscope()
          -o -name "*.S"      -type f -exec echo {} \;\
          -o -name "*.h"      -type f -exec echo {} \;\
          -o -name "*.c"      -type f -exec echo {} \;\
+         -o -name "*.cxx"    -type f -exec echo {} \;\
+         -o -name "*.hxx"    -type f -exec echo {} \;\
          -o -name "*.py"     -type f -exec echo {} \;\
          -o -name "*.cpp"    -type f -exec echo {} \;\
          -o -name "*.sh"     -type f -exec echo {} \;\
