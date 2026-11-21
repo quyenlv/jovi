@@ -1,3 +1,11 @@
+" bat (used by the :Tags/:Files preview) defaults to the dark
+" "Monokai Extended" theme, which draws plain identifiers (e.g.
+" struct members) in white -- unreadable on the light jovi
+" background. Use a light theme; set BAT_THEME in the shell to override.
+if empty($BAT_THEME)
+    let $BAT_THEME = 'GitHub'
+endif
+
 " Filtered v:oldfiles and open buffers
 command! Fmru call fzf#run({
 \ 'source':  s:all_files(),
