@@ -21,7 +21,10 @@ Plugin 'The-NERD-tree'
 Plugin 'wesleyche/SrcExpl'
 Plugin 'L9'
 Plugin 'FuzzyFinder'
-Plugin 'chazy/cscope_maps'
+" cscope_maps runs 'cs add' at startup; skip it when cscope isn't installed
+if has('cscope') && executable('cscope')
+    Plugin 'chazy/cscope_maps'
+endif
 Plugin 'vim-scripts/AnsiEsc.vim'
 Plugin 'file-line'
 Plugin 'justinmk/vim-syntax-extra'
@@ -39,9 +42,15 @@ Plugin 'AndrewRadev/diffurcate.vim'
 Plugin 'nathanalderson/yang.vim'
 Plugin 'vim-scripts/DoxygenToolkit.vim'
 Plugin 'aklt/plantuml-syntax'
-Plugin 'azabiong/vim-highlighter'
+" vim-highlighter needs the ColorSchemePre event (Vim 8.0.1777+)
+if exists('##ColorSchemePre')
+    Plugin 'azabiong/vim-highlighter'
+endif
 Plugin 'preservim/tagbar'
 Plugin 'jszakmeister/rst2ctags'
 Plugin 'terryma/vim-expand-region'
-Plugin 'ojroques/vim-oscyank'
+" vim-oscyank needs Vim 8.0+ (empty dict keys, TextYankPost)
+if v:version >= 800 && exists('##TextYankPost')
+    Plugin 'ojroques/vim-oscyank'
+endif
 Plugin 'darthfork/git-blame.vim'

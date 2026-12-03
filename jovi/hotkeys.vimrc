@@ -52,5 +52,8 @@ nnoremap <leader>1 :diffget LO<CR>
 nnoremap <leader>2 :diffget BA<CR>
 nnoremap <leader>3 :diffget RE<CR>
 
-autocmd TextYankPost * if v:event.operator is 'y' && v:event.regname is '' | execute 'OSCYankRegister "' | endif
+" Copy yanks to the system clipboard over OSC52 (needs vim-oscyank / Vim 8.0+)
+if exists('##TextYankPost') && v:version >= 800
+    autocmd TextYankPost * if v:event.operator is 'y' && v:event.regname is '' | execute 'OSCYankRegister "' | endif
+endif
 
