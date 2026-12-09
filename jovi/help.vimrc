@@ -1,19 +1,45 @@
-command! Jovi echo 
-\"Happy using JOVI Vim configuration!!!\n"
-\"\n"
-\"Useful commands:\n"
-\":GitGutterToggle           - Toggle the git diff feature\n"
-\"   ]h                      - Next hunk\n"
-\"   [h                      - Previous hunk\n"
-\"   <leader>hu                     - Undo an individual hunk\n"
-\"\n"
-\"<leader>tm                        - Toggle the table mode\n"
-\"<leader>hc (visual)               - Add selected lines to Sphinx :emphasize-lines:\n"
-\"\n"
-\"Highlighter:\n"
-\"   f<CR>                   - Set\n"
-\"   f<BS>                   - Erase\n"
-\"   f<C-L>                  - Clear\n"
-\"   :Hi + pattern           - Manualy set a pattern\n"
-\"\n"
-\"Use [# and ]# to navigate back and forth between branches of the current #if conditional block\n"
+" Help shown by :Jovi. A string is printed as-is; a [key, description]
+" pair is printed with the key padded so every description lines up.
+let s:jovi_help = [
+      \ 'Happy using JOVI Vim configuration!!!',
+      \ '',
+      \ 'Useful commands:',
+      \ [':GitGutterToggle', 'Toggle the git diff feature'],
+      \ ['   ]h', 'Next hunk'],
+      \ ['   [h', 'Previous hunk'],
+      \ ['   <leader>hu', 'Undo an individual hunk'],
+      \ ['   g:gitgutter_diff_base', "Compare against a branch: :let g:gitgutter_diff_base = 'master'"],
+      \ '',
+      \ ['<leader>tm', 'Toggle the table mode'],
+      \ ['<leader>hc (visual)', 'Add selected lines to Sphinx :emphasize-lines:'],
+      \ '',
+      \ 'Highlighter:',
+      \ ['   f<CR>', 'Set'],
+      \ ['   f<BS>', 'Erase'],
+      \ ['   f<C-L>', 'Clear'],
+      \ ['   :Hi {pattern}', 'Manually set a pattern'],
+      \ '',
+      \ ['[# / ]#', 'Jump between branches of the current #if conditional block'],
+      \ ]
+
+function! s:JoviHelp() abort
+  let l:width = 0
+  for l:item in s:jovi_help
+    if type(l:item) == type([])
+      let l:width = max([l:width, strdisplaywidth(l:item[0])])
+    endif
+  endfor
+
+  let l:lines = []
+  for l:item in s:jovi_help
+    if type(l:item) == type([])
+      let l:pad = repeat(' ', l:width - strdisplaywidth(l:item[0]))
+      call add(l:lines, l:item[0] . l:pad . '  - ' . l:item[1])
+    else
+      call add(l:lines, l:item)
+    endif
+  endfor
+  echo join(l:lines, "\n")
+endfunction
+
+command! Jovi call s:JoviHelp()
