@@ -80,6 +80,10 @@ hi lCursor          guifg=white guibg=grey
 function! s:SendCursorColor(seq)
     if exists('*echoraw')
         call echoraw(a:seq)
+    elseif filewritable('/dev/tty')
+        " Write straight to the terminal: no shell, no redraw, and safe
+        " to run while a :terminal job (fzf) owns the screen.
+        call writefile([a:seq], '/dev/tty', 'b')
     else
         silent execute "!printf '" . a:seq . "'"
         redraw!
@@ -95,16 +99,21 @@ if !has("gui_running") && &term =~ 'xterm\|rxvt\|screen\|tmux\|alacritty\|kitty'
             autocmd VimResume  * call s:SendCursorColor("\<Esc>]12;grey\x7")
             autocmd VimSuspend * call s:SendCursorColor("\<Esc>]112\x7")
         endif
-        " Leaving a :terminal window (e.g. the fzf split of :Fc) makes
-        " Vim reset the cursor colour to the terminal default; the timer
-        " runs after that reset.
+        " Entering and leaving a :terminal window (e.g. the fzf split of
+        " :Fc) makes Vim reset the cursor colour to the terminal default
+        " (white); the timer runs after that reset and sets grey again.
         if exists('##TerminalOpen') && has('timers')
-            autocmd TerminalOpen * autocmd JoviCursorColor BufLeave <buffer>
-                \ call timer_start(10, function('s:RestoreCursorColor'))
+            autocmd TerminalOpen * call s:WatchTerminalCursor()
         endif
     augroup END
 
-    function! s:RestoreCursorColor(timer)
+    function! s:RestoreCursorColor(...)
         call s:SendCursorColor("\<Esc>]12;grey\x7")
+    endfunction
+
+    function! s:WatchTerminalCursor()
+        call timer_start(10, function('s:RestoreCursorColor'))
+        autocmd JoviCursorColor BufEnter,BufLeave <buffer>
+            \ call timer_start(10, function('s:RestoreCursorColor'))
     endfunction
 endif
