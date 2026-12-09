@@ -95,5 +95,16 @@ if !has("gui_running") && &term =~ 'xterm\|rxvt\|screen\|tmux\|alacritty\|kitty'
             autocmd VimResume  * call s:SendCursorColor("\<Esc>]12;grey\x7")
             autocmd VimSuspend * call s:SendCursorColor("\<Esc>]112\x7")
         endif
+        " Leaving a :terminal window (e.g. the fzf split of :Fc) makes
+        " Vim reset the cursor colour to the terminal default; the timer
+        " runs after that reset.
+        if exists('##TerminalOpen') && has('timers')
+            autocmd TerminalOpen * autocmd JoviCursorColor BufLeave <buffer>
+                \ call timer_start(10, function('s:RestoreCursorColor'))
+        endif
     augroup END
+
+    function! s:RestoreCursorColor(timer)
+        call s:SendCursorColor("\<Esc>]12;grey\x7")
+    endfunction
 endif
