@@ -251,6 +251,42 @@ function FindSessionDirectory() abort
 endfunction!
 let g:session_default_name = FindSessionDirectory()
 
+" Auto-track the session with vim-obsession so tmux-resurrect can reopen it.
+" Sessions live in ~/.vim/sessions/, one per working directory, named like
+" undodir files: /home/me/proj -> %home%me%proj.vim
+" Plain `vim` resumes the session of its cwd; any vim starts tracking.
+" tmux-resurrect restores vim panes as plain `vim` (see @resurrect-processes).
+" Skipped for diff mode, stdin, and editors spawned by git (commit, rebase...).
+let g:session_dir = expand('~/.vim/sessions')
+
+function! s:SessionFile() abort
+    return g:session_dir . '/' . substitute(getcwd(), '/', '%', 'g') . '.vim'
+endfunction
+
+function! s:AutoObsess() abort
+    if &diff || !exists(':Obsess') || exists('g:this_obsession')
+        return
+    endif
+    for f in argv()
+        if f ==# '-' || fnamemodify(f, ':p') =~# '/\.git/'
+            return
+        endif
+    endfor
+    let l:file = s:SessionFile()
+    if argc() == 0 && empty(v:this_session) && filereadable(l:file)
+        execute 'source' fnameescape(l:file)
+    endif
+    if !exists('g:this_obsession')
+        call mkdir(g:session_dir, 'p')
+        execute 'silent Obsess' fnameescape(l:file)
+    endif
+endfunction
+
+augroup auto_obsess
+    au!
+    autocmd VimEnter * nested call s:AutoObsess()
+augroup END
+
 " Highlight uncrustify files format
 augroup uncrustify
     au!

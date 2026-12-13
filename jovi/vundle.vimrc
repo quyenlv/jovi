@@ -54,3 +54,4 @@ if v:version >= 800 && exists('##TextYankPost')
     Plugin 'ojroques/vim-oscyank'
 endif
 Plugin 'darthfork/git-blame.vim'
+Plugin 'tpope/vim-obsession'
