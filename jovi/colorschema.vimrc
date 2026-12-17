@@ -70,50 +70,40 @@ hi DiffAdd term=bold ctermbg=195 guibg=#ABF5D1
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Cursor color: grey
 " Terminal Vim cannot color the cursor via highlight groups, so
-" send OSC 12 to set it on start and OSC 112 to reset it on exit.
+" send OSC 12 to set it. Never send OSC 112 (reset): the terminal
+" default is white, and the cursor must stay grey after Vim too.
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 hi Cursor           guifg=white guibg=grey
 hi lCursor          guifg=white guibg=grey
 
 " Sent from autocmds rather than appended to t_ti/t_te: inside tmux,
 " Vim 9.x rewrites t_ti after the vimrc (focus events), dropping it.
-function! s:SendCursorColor(seq)
+function! s:SetGreyCursor()
+    let l:seq = "\<Esc>]12;grey\x7"
     if exists('*echoraw')
-        call echoraw(a:seq)
+        call echoraw(l:seq)
     elseif filewritable('/dev/tty')
         " Write straight to the terminal: no shell, no redraw, and safe
         " to run while a :terminal job (fzf) owns the screen.
-        call writefile([a:seq], '/dev/tty', 'b')
+        call writefile([l:seq], '/dev/tty', 'b')
     else
-        silent execute "!printf '" . a:seq . "'"
+        silent execute "!printf '" . l:seq . "'"
         redraw!
     endif
 endfunction
 
 if !has("gui_running") && &term =~ 'xterm\|rxvt\|screen\|tmux\|alacritty\|kitty'
+    " Vim sets the cursor colour of a :terminal window (e.g. the fzf
+    " split of :Fc) through t_SC/t_EC, and on leaving it sends an empty
+    " colour, which resets the cursor to white. Clearing them stops Vim
+    " from touching the cursor colour at all.
+    set t_SC= t_EC=
+
     augroup JoviCursorColor
         autocmd!
-        autocmd VimEnter * call s:SendCursorColor("\<Esc>]12;grey\x7")
-        autocmd VimLeave * call s:SendCursorColor("\<Esc>]112\x7")
+        autocmd VimEnter,VimLeave * call s:SetGreyCursor()
         if exists('##VimResume')
-            autocmd VimResume  * call s:SendCursorColor("\<Esc>]12;grey\x7")
-            autocmd VimSuspend * call s:SendCursorColor("\<Esc>]112\x7")
-        endif
-        " Entering and leaving a :terminal window (e.g. the fzf split of
-        " :Fc) makes Vim reset the cursor colour to the terminal default
-        " (white); the timer runs after that reset and sets grey again.
-        if exists('##TerminalOpen') && has('timers')
-            autocmd TerminalOpen * call s:WatchTerminalCursor()
+            autocmd VimResume,VimSuspend * call s:SetGreyCursor()
         endif
     augroup END
-
-    function! s:RestoreCursorColor(...)
-        call s:SendCursorColor("\<Esc>]12;grey\x7")
-    endfunction
-
-    function! s:WatchTerminalCursor()
-        call timer_start(10, function('s:RestoreCursorColor'))
-        autocmd JoviCursorColor BufEnter,BufLeave <buffer>
-            \ call timer_start(10, function('s:RestoreCursorColor'))
-    endfunction
 endif
