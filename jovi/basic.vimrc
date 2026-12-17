@@ -62,9 +62,6 @@ nnoremap <C-P> :tabnext<CR>
 " " Provides tab-completion for all file-related tasks
 set path+=**
 
-" Fix ^[[O characters when losing focus
-au FocusGained * silent redraw!
-
 " Turn on line highlighting of Git Gutter plugin
 let g:gitgutter_highlight_lines = 1
 
