@@ -20,6 +20,7 @@ let s:jovi_help = [
       \ ['   :Hi {pattern}', 'Manually set a pattern'],
       \ '',
       \ ['[# / ]#', 'Jump between branches of the current #if conditional block'],
+      \ ['[[ / ]]', 'Jump to the opening brace of the current/next C function'],
       \ ]
 
 function! s:JoviHelp() abort

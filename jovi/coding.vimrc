@@ -94,6 +94,17 @@ iabbrev jprintf printf ("%s:%d \| \n", __func__, __LINE__);<ESC>F\|l
 " Make K open man pages from section 2 by default
 autocmd FileType c setlocal keywordprg=man\ 3
 
+" Make the section motions find a function's braces even when '{' is on the same
+" line as the function name (see :help section). These must stay recursive: ]]
+" and [] use [[ and ][. Headers are included since Vim detects *.h as cpp.
+augroup jovi_c_sections
+    autocmd!
+    autocmd FileType c,cpp nmap <buffer> <silent> [[ ?{<CR>w99[{
+    autocmd FileType c,cpp nmap <buffer> <silent> ][ /}<CR>b99]}
+    autocmd FileType c,cpp nmap <buffer> <silent> ]] j0[[%/{<CR>
+    autocmd FileType c,cpp nmap <buffer> <silent> [] k$][%?}<CR>
+augroup END
+
 " Support Stricdoc formatting
 au BufRead,BufNewFile *.sdoc set filetype=sdoc
 au BufRead,BufNewFile *.sgra set filetype=sdoc
