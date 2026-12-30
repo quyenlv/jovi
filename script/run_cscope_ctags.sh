@@ -25,6 +25,7 @@ function make_cscope()
          -o -name "*.hxx"    -type f -exec echo {} \;\
          -o -name "*.py"     -type f -exec echo {} \;\
          -o -name "*.cpp"    -type f -exec echo {} \;\
+         -o -name "*.hpp"    -type f -exec echo {} \;\
          -o -name "*.sh"     -type f -exec echo {} \;\
          -o -name "*.spec"   -type f -exec echo {} \;\
          >> cscope.files
